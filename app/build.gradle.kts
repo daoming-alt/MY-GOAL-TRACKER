@@ -1,33 +1,22 @@
-import java.util.Properties
-
-val secrets = Properties()
-val secretsFile = rootProject.file("secrets.properties")
-
-if (secretsFile.exists()) {
-    secrets.load(secretsFile.inputStream())
-}
-
-fun getSecret(key: String): String? {
-    return secrets[key] as? String ?: System.getenv(key)
-}
-
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.devToolsKsp)
+    alias(libs.plugins.kotlinx.serialization)
     id("com.google.android.libraries.mapsplatform.secrets-gradle-plugin")
 }
 
 android {
-    namespace = "com.kdbrian.templated"
-    compileSdk = 35
+    namespace = "com.goaltracker.android"
+    compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.kdbrian.templated"
+        applicationId = "com.goaltracker.android"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 1
-        versionName = "1.0"
+        versionName = "1.0.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -45,21 +34,13 @@ android {
     flavorDimensions += "env"
 
     productFlavors {
-        create("dev") {
-            dimension = "env"
-            val envValue = getSecret("ENV") ?: "dev"
-            buildConfigField("String", "ENV", "\"$envValue\"")
-        }
-        create("staging") {
-            dimension = "env"
-            val envValue = getSecret("ENV") ?: "staging"
-            buildConfigField("String", "ENV", "\"$envValue\"")
-        }
-        create("prod") {
-            dimension = "env"
-            val envValue = getSecret("ENV") ?: "prod"
-            buildConfigField("String", "ENV", "\"$envValue\"")
-        }
+        create("dev")
+        create("staging")
+        create("prod")
+    }
+
+    secrets{
+        defaultPropertiesFileName = "secrets.properties"
     }
 
     compileOptions {
@@ -110,6 +91,21 @@ dependencies {
     implementation(libs.koin.compose)
     implementation(libs.koin.compose.viewmodel)
 
+
+    //room
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)
+    ksp(libs.androidx.room.compiler)
+
+    //nav
+    implementation(libs.androidx.navigation.compose)
+
+    implementation(libs.kotlinx.serialization.json)
+
+    //date picker
+    implementation(libs.compose.date.picker)
+
+    implementation(libs.androidx.material.icons.core)
 
 
 }
