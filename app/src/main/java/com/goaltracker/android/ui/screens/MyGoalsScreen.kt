@@ -1,26 +1,35 @@
 package com.goaltracker.android.ui.screens
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animate
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
@@ -59,6 +68,7 @@ fun MyGoals(
 ) {
     val tabs = listOf(
         "My Goals",
+        "Milestones",
         "Calendar"
     )
     val currentTab = remember { mutableIntStateOf(0) }
@@ -81,7 +91,8 @@ fun MyGoals(
 
                 }
             )
-        }
+        },
+        contentColor = Color(0xFFFF312E)
     ) { paddingValues ->
 
         Row(
@@ -89,41 +100,7 @@ fun MyGoals(
                 .fillMaxSize()
                 .padding(paddingValues),
             verticalAlignment = Alignment.CenterVertically,
-
-            ) {
-
-            Column(
-                modifier = Modifier
-                    .weight(0.20f)
-                    .fillMaxHeight()
-                    .background(color = Color(0xFF91171F)),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.SpaceAround
-            ) {
-
-                tabs.forEachIndexed { index, string ->
-                    val color = animateColorAsState(
-                        if (index == currentTab.intValue)
-                            Color.DarkGray
-                        else
-                            Color.LightGray
-                    )
-                    Text(
-                        text = string,
-                        color = color.value,
-                        modifier = Modifier
-                            .rotate(-90f)
-                            .clickable { currentTab.intValue = index },
-                        style = MaterialTheme.typography.titleSmall.copy(
-                            fontFamily = LocalFontFamily.current,
-                            fontWeight = if (currentTab.intValue == index) FontWeight.SemiBold else FontWeight.Light
-                        )
-                    )
-                }
-
-
-            }
-
+        ) {
 
             AnimatedContent(
                 targetState = currentTab.intValue,
@@ -134,13 +111,15 @@ fun MyGoals(
                 when (it) {
                     0 -> {
                         LazyColumn(
-                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(4.dp)
                         ) {
                             items(uiState.myGoals) {
                                 GoalItem(
-                                    modifier = Modifier.padding(6.dp),
                                     name = it.name,
-                                    extras = "Milestones ${it.milestones?.size ?: 0}",
+                                    extras = listOf("Milestones ${it.milestones?.size ?: 0}"),
                                     createdOn = it.updatedOn,
                                 )
                             }
@@ -148,6 +127,31 @@ fun MyGoals(
                     }
 
                     1 -> {
+                        LazyColumn(
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(4.dp)
+                        ) {
+                            val milestones = uiState.myGoals.mapNotNull { it.milestones }.flatten()
+                            items(milestones) {
+                                GoalItem(
+                                    name = it.name,
+                                    extras = listOf("Goal #$it", "Deadline ${it.deadLine}"),
+                                    supportText = {
+                                        Text(
+                                            text = it.description,
+                                            style = MaterialTheme.typography.bodySmall.copy(
+                                                fontFamily = LocalFontFamily.current
+                                            )
+                                        )
+                                    }
+                                )
+                            }
+                        }
+                    }
+
+                    2 -> {
 
                         val lastFiveDays = DateUtils.getLastFiveDays().map {
                             it.toFormattedDate(
@@ -207,6 +211,71 @@ fun MyGoals(
                     }
                 }
             }
+
+            Surface(
+                shadowElevation = 3.dp,
+                border = BorderStroke(
+                    width = 1.dp,
+                    color = Color(0xFFFF312E),
+                ),
+                shape = RoundedCornerShape(50),
+                modifier = Modifier.padding(vertical = 24.dp, horizontal = 6.dp)
+            ) {
+                Column(
+                    modifier = Modifier
+                        .weight(0.15f)
+                        .fillMaxHeight()
+                        .background(color = Color(0xFFFF312E).copy(0.70f)),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.SpaceAround
+                ) {
+
+                    tabs.forEachIndexed { index, string ->
+                        val color = animateColorAsState(
+                            if (index == currentTab.intValue)
+                                Color.White
+                            else
+                                Color.LightGray
+                        )
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            modifier = Modifier
+                                .rotate(90f)
+                                .padding(3.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+
+                            Text(
+                                text = string,
+                                color = color.value,
+                                modifier = Modifier
+                                    .clickable { currentTab.intValue = index },
+                                style = MaterialTheme.typography.titleSmall.copy(
+                                    fontFamily = LocalFontFamily.current,
+                                    fontWeight = if (currentTab.intValue == index) FontWeight.SemiBold else FontWeight.Light
+                                )
+                            )
+
+                            AnimatedVisibility(index == currentTab.intValue) {
+                                Spacer(
+                                    modifier = Modifier
+                                        .width(20.dp)
+                                        .height(4.dp)
+                                        .background(
+                                            color = Color(0xFFFF312E),
+                                            shape = RoundedCornerShape(12.dp)
+                                        )
+                                )
+                            }
+
+                        }
+
+                    }
+
+
+                }
+            }
+
 
         }
 

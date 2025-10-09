@@ -1,6 +1,7 @@
 package com.goaltracker.android.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,8 +15,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -36,14 +39,32 @@ import com.goaltracker.android.util.DateUtils.toFormattedDate
 @Composable
 fun GoalItem(
     modifier: Modifier = Modifier,
-    extras: String = LoremIpsum(2).values.joinToString(),
+    extras: List<String> = listOf(LoremIpsum(2).values.joinToString()),
     name: String = LoremIpsum(3).values.joinToString(),
-    createdOn: String = System.currentTimeMillis().toFormattedDate(),
+    createdOn: String? = System.currentTimeMillis().toFormattedDate(),
+    supportText: @Composable (() -> Unit)? = {
+        createdOn?.let {
+            Text(
+                text = buildAnnotatedString {
+                    append("Created On : ")
+                    append(createdOn)
+                },
+                modifier = Modifier.padding(top = 6.dp),
+                style = MaterialTheme.typography.titleMedium.copy(
+                    fontFamily = LocalFontFamily.current,
+                    fontWeight = FontWeight.Light
+                )
+            )
+        }
+    },
     accentColor: Color = appOrange
 ) {
 
     Surface(
-        modifier = modifier.fillMaxWidth().padding(horizontal = 12.dp),
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(4.dp)
+        ,
         shape = RoundedCornerShape(16.dp),
         shadowElevation = 2.dp
     ) {
@@ -57,7 +78,7 @@ fun GoalItem(
             Spacer(
                 modifier = Modifier
                     .width(8.dp)
-                    .heightIn(min = 30.dp)
+                    .heightIn(min = 50.dp)
                     .height(IntrinsicSize.Min)
                     .background(
                         color = appOrange,
@@ -71,7 +92,7 @@ fun GoalItem(
 
             Column(
                 modifier = Modifier.fillMaxWidth()
-            ){
+            ) {
 
                 Text(
                     text = name,
@@ -85,52 +106,54 @@ fun GoalItem(
                     modifier = Modifier.padding(vertical = 4.dp)
                 )
 
-                Text(
-                    text = buildAnnotatedString {
-                        append("Created On : ")
-                        append(createdOn)
-                    },
-                    modifier = Modifier.padding(top = 6.dp),
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontFamily = LocalFontFamily.current,
-                        fontWeight = FontWeight.Light
-                    )
-                )
+                supportText?.invoke()
 
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    extras.forEach {
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            modifier = Modifier.padding(vertical = 6.dp),
+                            color = accentColor.copy(0.35f)
+                        ) {
+                            Row(
+                                modifier = Modifier
+//                                    .fillMaxWidth()
+                                    .padding(4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
 
-                Surface(
-                    shape = RoundedCornerShape(50),
-                    modifier = Modifier.padding(vertical = 6.dp),
-                    color = accentColor.copy(0.35f)
-                ){
-                    Row(
-                        modifier = Modifier.padding(4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-
-                        Box(
-                            modifier = Modifier
-                                .size(15.dp)
-                                .background(
-                                    shape = CircleShape,
-                                    color = accentColor
+                                Box(
+                                    modifier = Modifier
+                                        .size(15.dp)
+                                        .background(
+                                            shape = CircleShape,
+                                            color = accentColor
+                                        )
                                 )
-                        )
 
-                        Text(
-                            text = buildAnnotatedString {
-                                append(extras)
-                            },
-                            style = MaterialTheme.typography.titleSmall.copy(
-                                fontFamily = LocalFontFamily.current,
-                                fontWeight = FontWeight.Light
-                            )
-                        )
+                                Text(
+                                    text = buildAnnotatedString {
+                                        append(it)
+                                    },
+                                    style = MaterialTheme.typography.titleSmall.copy(
+                                        fontFamily = LocalFontFamily.current,
+                                        fontWeight = FontWeight.Light
+                                    )
+                                )
 
 
+                            }
+                        }
                     }
                 }
+
             }
 
         }
