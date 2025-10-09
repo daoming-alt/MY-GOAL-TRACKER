@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -21,6 +22,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -38,20 +40,28 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.goaltracker.android.LocalFontFamily
+import com.goaltracker.android.domain.dto.GoalEntityDto
 import com.goaltracker.android.ui.components.GoalItem
 import com.goaltracker.android.ui.components.TrackerAppBar
 import com.goaltracker.android.util.DateUtils
 import com.goaltracker.android.util.DateUtils.toFormattedDate
 
+
+data class MyGoalsScreenUiState(
+    val myGoals: List<GoalEntityDto> = emptyList(),
+)
+
+
 @Composable
 fun MyGoals(
+    uiState: MyGoalsScreenUiState = MyGoalsScreenUiState(),
     onBack: () -> Unit = {}
 ) {
     val tabs = listOf(
         "My Goals",
         "Calendar"
     )
-    val currentTab = remember { mutableIntStateOf(1) }
+    val currentTab = remember { mutableIntStateOf(0) }
 
 
     Scaffold(
@@ -85,7 +95,8 @@ fun MyGoals(
             Column(
                 modifier = Modifier
                     .weight(0.20f)
-                    .fillMaxHeight(),
+                    .fillMaxHeight()
+                    .background(color = Color(0xFF91171F)),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.SpaceAround
             ) {
@@ -116,16 +127,21 @@ fun MyGoals(
 
             AnimatedContent(
                 targetState = currentTab.intValue,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .weight(1f)
             ) {
                 when (it) {
                     0 -> {
                         LazyColumn(
                             verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            items(10) {
+                            items(uiState.myGoals) {
                                 GoalItem(
-                                    modifier = Modifier.padding(6.dp)
+                                    modifier = Modifier.padding(6.dp),
+                                    name = it.name,
+                                    extras = "Milestones ${it.milestones?.size ?: 0}",
+                                    createdOn = it.updatedOn,
                                 )
                             }
                         }

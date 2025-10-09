@@ -7,4 +7,5 @@
     <string name="name_your_goal">Name your goal</string>
     <string name="deadline">DEADLINE</string>
     <string name="dd_mm_yyyy">DD/MM/YYYY</string>
+    <string name="notes">notes</string>
 </resources>

@@ -20,6 +20,15 @@ val quickSand by lazy {
     )
 }
 
+val dancingScript by lazy {
+    FontFamily(
+        Font(R.font.dancingscript_regular),
+        Font(R.font.dancingscript_bold),
+        Font(R.font.dancingscript_medium),
+        Font(R.font.dancingscript_semibold),
+    )
+}
+
 
 val Typography = Typography(
     bodyLarge = TextStyle(

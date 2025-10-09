@@ -2,6 +2,7 @@ package com.goaltracker.android
 
 import android.app.Application
 import com.goaltracker.android.di.appModule
+import com.goaltracker.android.di.dataModule
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
 import org.koin.core.context.startKoin
@@ -22,6 +23,7 @@ class GoalTrackerApp : Application() {
 
             modules(
                 appModule,
+                dataModule,
             )
         }
     }

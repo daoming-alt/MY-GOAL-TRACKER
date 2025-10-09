@@ -22,4 +22,3 @@ dependencyResolutionManagement {
 
 rootProject.name = "Goal-Tracker"
 include(":app")
-include(":core")

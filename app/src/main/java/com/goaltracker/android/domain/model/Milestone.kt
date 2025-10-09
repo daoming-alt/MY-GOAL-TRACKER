@@ -1,4 +1,4 @@
-package com.goaltracker.android.model
+package com.goaltracker.android.domain.model
 
 import kotlinx.serialization.Serializable
 

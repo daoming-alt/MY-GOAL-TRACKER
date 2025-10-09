@@ -39,7 +39,7 @@ android {
         create("prod")
     }
 
-    secrets{
+    secrets {
         defaultPropertiesFileName = "secrets.properties"
     }
 
